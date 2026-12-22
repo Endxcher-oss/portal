@@ -77,7 +77,8 @@ async def start(port, cloudflared=None, timeout=START_TIMEOUT):
     process = await asyncio.create_subprocess_exec(
         binary,
         "--no-autoupdate", "tunnel", "--url", f"http://127.0.0.1:{port}",
-        "--protocol", "http2",
+        # Let cloudflared pick its transport. Forcing HTTP/2 breaks on networks
+        # that block outbound TCP 7844 while QUIC over UDP still works.
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.STDOUT,
         stdin=asyncio.subprocess.DEVNULL,
